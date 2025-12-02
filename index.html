@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مُزتي بسبوسة</title>
+    
+    <style>
+        :root {
+            /* ألوان رومانسية فاخرة */
+            --color-bg-dark: #3a1c22; 
+            --color-primary-glow: #ff9aa2; 
+            --color-secondary-glow: #a80036; 
+            --color-gold-accent: #b8860b; 
+            --color-text-light: #f0f0f0;
+            --color-card-paper: #fffafa; 
+        }
+
+        body {
+            background-color: var(--color-bg-dark);
+            font-family: 'Amiri', serif; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            direction: rtl;
+            overflow: hidden; 
+        }
+        
+        /* ------------------- تأثير التوهج الثابت ------------------- */
+        .glow-frame {
+            position: relative;
+            background: var(--color-bg-dark);
+            border-radius: 15px;
+            padding: 3px; 
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+            transform: none !important; 
+        }
+        
+        .glow-frame::before {
+            content: '';
+            position: absolute;
+            inset: -5px; 
+            border-radius: 20px;
+            background: conic-gradient(
+                from 0deg at 50% 50%,
+                var(--color-primary-glow),
+                var(--color-secondary-glow),
+                var(--color-primary-glow)
+            );
+            mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
+            mask-composite: exclude;
+            z-index: -1;
+            animation: none; 
+        }
+
+        /* ------------------- شاشة تسجيل الدخول (تثبيت قسري) ------------------- */
+        #login-screen {
+            width: 90vw; 
+            max-width: 400px;
+            text-align: center;
+            opacity: 1;
+            transition: opacity 0.6s ease-out; 
+            z-index: 20;
+            background-color: #4a2832; 
+            padding: 40px;
+            border-radius: 10px;
+            position: fixed; 
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) !important; 
+        }
+
+        #login-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            display: none; 
+        }
+        
+        #login-screen h1 {
+            color: var(--color-primary-glow);
+            font-size: 2.5em; 
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px var(--color-primary-glow);
+        }
+
+        .login-input {
+            width: 90%;
+            padding: 14px 15px;
+            margin-bottom: 25px;
+            border: 1px solid var(--color-secondary-glow);
+            border-radius: 8px;
+            font-size: 1.1em;
+            text-align: right;
+            background: #3a1c22;
+            color: var(--color-text-light);
+            box-shadow: 0 0 5px var(--color-secondary-glow) inset;
+            transform: none !important; 
+        }
+
+        #login-btn {
+            background: var(--color-primary-glow);
+            color: var(--color-bg-dark);
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px; 
+            cursor: pointer;
+            font-size: 1.3em;
+            font-weight: bold;
+            box-shadow: 0 0 20px var(--color-primary-glow);
+            transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+            margin-top: 15px;
+        }
+        
+        #login-btn:hover {
+            background: var(--color-secondary-glow);
+            color: white;
+            transform: scale(1.05); 
+            box-shadow: 0 0 30px var(--color-secondary-glow);
+        }
+
+        /* ------------------- شاشة الرسالة (تثبيت قسري) ------------------- */
+        #message-screen {
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out; 
+            width: 90vw; 
+            max-width: 700px; 
+            z-index: 10;
+            position: fixed; 
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) !important; 
+            /* Fix: تحديد أقصى ارتفاع للسماح بالمرونة على الشاشات الصغيرة */
+            max-height: 90vh; 
+        }
+
+        #message-screen.visible {
+            opacity: 1;
+        }
+
+        .treasure-chest {
+            background: var(--color-bg-dark);
+            border-radius: 15px;
+            padding: 5px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+            position: relative;
+            border: 5px solid var(--color-gold-accent);
+            transform: none !important;
+
+            /* Fix: السماح بشريط التمرير الداخلي ليظهر محتوى الرسالة بالكامل */
+            overflow-y: auto; 
+            max-height: calc(90vh - 10px); /* يقل قليلاً عن ارتفاع الشاشة الكلي */
+        }
+        
+        .message-paper {
+            background-color: var(--color-card-paper);
+            border: 1px dashed var(--color-primary-glow);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            color: var(--color-secondary-glow);
+            font-size: 2.2em; 
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 5px double var(--color-gold-accent);
+            padding-bottom: 10px;
+        }
+
+        .message-content {
+            font-size: 1.2em; 
+            line-height: 1.9; 
+            color: var(--color-text-dark);
+            text-align: justify;
+        }
+
+        .basant-img-center {
+            width: 120px; 
+            height: 120px; 
+            border-radius: 50%;
+            border: 5px solid var(--color-gold-accent);
+            object-fit: cover;
+            margin: 25px auto;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            display: block;
+        }
+        
+        .final-signature {
+            display: block;
+            margin-top: 35px;
+            font-weight: bold;
+            color: var(--color-gold-accent);
+            background: var(--color-bg-dark);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-style: italic;
+            font-size: 1.3em; 
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            text-shadow: 0 0 8px var(--color-primary-glow);
+        }
+
+        /* ------------------- القلوب المتساقطة (الخلفية) ------------------- */
+        .falling-hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 5; 
+        }
+
+        .falling-heart {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: var(--color-primary-glow);
+            opacity: 0;
+            transform: rotate(-45deg);
+            animation: fall 10s linear infinite;
+        }
+        .falling-heart::before, .falling-heart::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: var(--color-primary-glow);
+            border-radius: 50%;
+        }
+        .falling-heart::before { top: -50%; left: 0; }
+        .falling-heart::after { top: 0; left: 50%; }
+
+        @keyframes fall {
+            0% { opacity: 0; top: -10%; transform: translateX(0) rotate(-45deg); }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { opacity: 0; top: 110%; transform: translateX(50px) rotate(-45deg); }
+        }
+        
+        .falling-heart:nth-child(1) { left: 10%; animation-duration: 8s; animation-delay: 0s; }
+        .falling-heart:nth-child(2) { left: 30%; animation-duration: 12s; animation-delay: 2s; }
+        .falling-heart:nth-child(3) { left: 50%; animation-duration: 9s; animation-delay: 4s; }
+        .falling-heart:nth-child(4) { left: 70%; animation-duration: 11s; animation-delay: 6s; }
+        .falling-heart:nth-child(5) { left: 90%; animation-duration: 7s; animation-delay: 8s; }
+    </style>
+</head>
+<body>
+
+    <div class="falling-hearts-container">
+        <div class="falling-heart"></div>
+        <div class="falling-heart"></div>
+        <div class="falling-heart"></div>
+        <div class="falling-heart"></div>
+        <div class="falling-heart"></div>
+    </div>
+
+    <div id="login-screen" class="glow-frame">
+        <h1>✨ افتحي البوابة يا مُزتي</h1>
+        
+        <input type="text" id="username" class="login-input" placeholder="اسم المستخدم (BasBosa)">
+        <input type="password" id="password" class="login-input" placeholder="كلمة المرور (I love you)">
+        
+        <button id="login-btn">افتحي يا مُزة</button>
+        <p id="login-message"></p>
+    </div>
+
+    <div id="message-screen">
+        <div class="treasure-chest">
+            <div class="message-paper">
+                <h2 class="card-header">أنتِ القصيدة التي احب ان اعيشها</h2>
+                
+                <div class="message-content">
+                    
+                    <img src="1.png" alt="صورة بسنت" class="basant-img-center">
+                    
+                    <p>
+                        يا كنز قلبي الذي لا يُقدر بثمن، ويا سراً مقدساً أحتفظ به في الأعماق. لقد قمت بفك شفرة البوابة السحرية، والآن أنتِ تقرأين رسالة خُلقت خصيصاً لتناسب فرادة جمالكِ وتميزكِ. هذه الكلمات هي خلاصة كل الحب والشوق الذي أحمله لكِ.
+                    </p>
+                    <p>
+                        لقد أكملت هذه الرحلة الطويلة للوصول إلى هذا التصميم الذي يليق بكِ، أرجو أن يعبر هذا العمل عن مدى تقديري لروعتكِ وجمالك يا بسبوستي.
+                    </p>
+                    <p>
+                    
+            مُزتي بسنت،
+            ليس هناك كود برمجي يصف سعادتي بكِ. أنتِ أجمل من أي تصميم، وأكثر عمقاً من أي شفرة. لقد نجحتِ في فتح البوابة، لأن قلبكِ هو المفتاح الحقيقي. كل نبضة فيه هي سطر جديد من الحب الأبدي
+                    </p>
+                    <p>
+                        أنتِ وعدي الأبدي وشريكة روحي. لتبدأ هذه المغامرة السحرية بين قلبينا.
+                    </p>
+                    <p>
+                        انتِ جميلة اووي وانا قلبي مُتيم بيكي🥹♥️
+                    </p>
+                </div>
+                
+                <span class="final-signature">-- I LOVE YOU 🐣♥️--</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginScreen = document.getElementById('login-screen');
+            const messageScreen = document.getElementById('message-screen');
+            const loginBtn = document.getElementById('login-btn');
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const loginMessage = document.getElementById('login-message');
+
+            const CORRECT_USER = "BasBosa";
+            const CORRECT_PASS = "I love you";
+
+            // -------------------- 1. وظيفة التحقق من الدخول --------------------
+            loginBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const user = usernameInput.value.trim();
+                const pass = passwordInput.value.trim();
+
+                if (user === CORRECT_USER && pass === CORRECT_PASS) {
+                    loginMessage.style.color = '#4cd137';
+                    loginMessage.textContent = 'تم فتح القفل! الكنز الآن أمامك...';
+                    
+                    loginScreen.classList.add('hidden');
+                    
+                    setTimeout(() => {
+                        messageScreen.classList.add('visible');
+                    }, 600); 
+
+                } else {
+                    loginMessage.style.color = '#e74c3c';
+                    loginMessage.textContent = 'شفرة البوابة غير صحيحة.';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
